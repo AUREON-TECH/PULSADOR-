@@ -4,8 +4,8 @@ const number=new Intl.NumberFormat("pt-BR");
 function formatMetric(key,value){
   if(value===null||value===undefined||value==="")return "—";
   if(typeof value!=="number"||!Number.isFinite(value)||value<0)return "—";
-  if(key!=="vgv"&&key!=="brindes"&&!Number.isSafeInteger(value))return "—";
-  return key==="vgv"||key==="brindes"?money.format(value):number.format(value);
+  if(key!=="vgv"&&!Number.isSafeInteger(value))return "—";
+  return key==="vgv"?money.format(value):number.format(value);
 }
 function show(d){
   if(!d||typeof d!=="object"||Array.isArray(d))throw Error("Estrutura de dados inválida");
