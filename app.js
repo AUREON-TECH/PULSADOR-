@@ -13,7 +13,11 @@ function show(d){
   document.getElementById("updated").textContent=typeof d.atualizadoEm==="string"&&d.atualizadoEm?"Atualizado em "+d.atualizadoEm:"Sem atualização confirmada";
   document.getElementById("cards").innerHTML=keys.map(([k,label])=>'<article class="card"><span>'+label+'</span><b>'+formatMetric(k,d[k])+'</b></article>').join("");
   const invalid=keys.filter(([k])=>d[k]!==null&&d[k]!==undefined&&d[k]!==""&&formatMetric(k,d[k])==="—").map(([,label])=>label);
-  document.getElementById("note").textContent=(typeof d.observacao==="string"?d.observacao:"")+(invalid.length?" | Indicadores inválidos omitidos: "+invalid.join(", "):"");
+  const warnings=[];
+  const validCount=k=>Number.isSafeInteger(d[k])&&d[k]>=0;
+  if(validCount("casais")&&validCount("vendas")&&d.vendas>d.casais)warnings.push("Vendas acima de casais; confira o período e a fonte");
+  if(validCount("casais")&&validCount("qualificados")&&validCount("naoQualificados")&&d.qualificados+d.naoQualificados!==d.casais)warnings.push("Q + NQ diferente do total de casais; confira os critérios");
+  document.getElementById("note").textContent=(typeof d.observacao==="string"?d.observacao:"")+(invalid.length?" | Indicadores inválidos omitidos: "+invalid.join(", "):"")+(warnings.length?" | Alertas de conciliação: "+warnings.join("; "):"");
 }
 async function load(){
   try{
