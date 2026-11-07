@@ -1,4 +1,4 @@
-const keys=[["casais","Casais"],["vendas","Vendas"],["vgv","VGV"],["qualificados","Qualificados (Q)"],["naoQualificados","Não qualificados (NQ)"],["brindes","Brindes"]];
+const keys=[["casais","Casais"],["vendas","Vendas"],["vgv","VGV"],["qualificados","Qualificados (Q)"],["naoQualificados","Não qualificados (NQ)"],["muitoQualificados","Muito qualificados (MQ)"],["brindes","Brindes"]];
 const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const number=new Intl.NumberFormat("pt-BR");
 function formatMetric(key,value){
@@ -16,7 +16,13 @@ function show(d){
   const warnings=[];
   const validCount=k=>Number.isSafeInteger(d[k])&&d[k]>=0;
   if(validCount("casais")&&validCount("vendas")&&d.vendas>d.casais)warnings.push("Vendas acima de casais; confira o período e a fonte");
-  if(validCount("casais")&&validCount("qualificados")&&validCount("naoQualificados")&&d.qualificados+d.naoQualificados!==d.casais)warnings.push("Q + NQ diferente do total de casais; confira os critérios");
+  if(validCount("casais")&&validCount("qualificados")&&validCount("naoQualificados")){
+    if(validCount("muitoQualificados")){
+      if(d.qualificados+d.naoQualificados+d.muitoQualificados!==d.casais)warnings.push("Q + NQ + MQ diferente do total de casais; confira os critérios");
+    }else if(d.qualificados+d.naoQualificados!==d.casais){
+      warnings.push("Q + NQ não fecha o total; informe MQ para concluir a conciliação");
+    }
+  }
   document.getElementById("note").textContent=(typeof d.observacao==="string"?d.observacao:"")+(invalid.length?" | Indicadores inválidos omitidos: "+invalid.join(", "):"")+(warnings.length?" | Alertas de conciliação: "+warnings.join("; "):"");
 }
 async function load(){
